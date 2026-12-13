@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { stations, lab } from '../src/app/labs/content/index.mjs';
+import { catalogue } from '../src/app/exams-data/catalogue.js';
 const root = new URL('../out/', import.meta.url).pathname;
 const paths = ['', 'quizzes/', 'labs/', 'labs/artemis-messaging/', 'labs/artemis-messaging/print/', ...stations.map((s) => `labs/artemis-messaging/${s.id}/`)];
-const catalogue = readFileSync(new URL('../src/app/exams-data/catalogue.js',import.meta.url),'utf8');
-for (const [,exam] of catalogue.matchAll(/exam:\s*['"]([^'"]+)['"]/g)) paths.push(`exams/${exam}/`);
+for (const { exam } of catalogue) paths.push(`exams/${exam}/`);
+const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 assert.equal(paths.filter((p) => p.startsWith('exams/')).length, 10, 'Preserve all ten existing exams');
 for (const path of paths) {
   const html = readFileSync(join(root,path,'index.html'),'utf8');
@@ -15,7 +16,16 @@ for (const path of paths) {
   assert.equal(trackers.length, 1, `Exactly one shared Plausible tracker on ${path || '/'}`);
   assert.match(trackers[0], /data-domain="grobmeier\.solutions"/, `Shared analytics site ID on ${path || '/'}`);
   assert.match(trackers[0], /\bdefer(?:=|\s|>)/);
-
+}
+for (const quiz of catalogue) {
+  const path = `exams/${quiz.exam}/`;
+  const html = readFileSync(join(root, path, 'index.html'), 'utf8');
+  assert.ok(html.includes(`<title>${escapeHtml(quiz.title)} quiz | Launch Training</title>`), `Quiz title for ${path}`);
+  assert.ok(html.includes(`<meta name="description" content="${escapeHtml(quiz.shortDescription)}"`), `Quiz description for ${path}`);
+  assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((match) => match[1]),
+    [`https://quiz.grobmeier.solutions/${path}`], `One canonical for ${path}`);
+  assert.ok(html.includes(`<h1>${escapeHtml(quiz.title)}</h1>`), `Visible pre-rendered quiz title for ${path}`);
+  assert.ok(html.includes(escapeHtml(quiz.fullDescription)), `Visible pre-rendered quiz introduction for ${path}`);
 }
 const home = readFileSync(join(root,'index.html'),'utf8');
 assert.match(home, /Learning hub/);

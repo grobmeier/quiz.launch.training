@@ -6,7 +6,7 @@ import { QuestionDeck } from '@/app/ui/question/QuestionDeck.js'
 import { shuffleExamAnswers, prepareResponse } from '@/app/lib/Functions.js'
 import { Storage, readJSON, read, put } from '@/app/lib/Storage.js'
 
-export function ExamWrapper({ examName }) {
+export function ExamWrapper({ examName, children }) {
     let [run, setRun] = useState(false);
         
     useEffect(() => {
@@ -35,6 +35,7 @@ export function ExamWrapper({ examName }) {
     let questions = readJSON(Storage.EXAM_QUESTIONS, examName);
     return (
         <main id="main-content" className={styles.main}>
+            <header className={styles.intro}>{children}</header>
             {questions == null || questions.length === 0 ? (<div>Loading...</div>) : (
                 <QuestionDeck examName={examName} />
             )}
