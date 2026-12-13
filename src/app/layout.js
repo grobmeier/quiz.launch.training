@@ -3,6 +3,7 @@ import { Navbar } from '@/app/ui/Navbar'
 
 
 export const metadata = {
+    metadataBase: new URL('https://quiz.grobmeier.solutions'),
     title: 'Quiz Launch Training',
     description: 'Create by Launch Training',
 }
