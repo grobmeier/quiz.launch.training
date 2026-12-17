@@ -27,7 +27,7 @@ export default function Page() {
         <div className={styles.featureMain}>
           <div className={styles.featureHeading}>
             <span>Featured lab</span>
-            <span>3 stations · Java foundations</span>
+            <span>3 stations · Browser or Java</span>
           </div>
           <h2 id="featured-lab">
             Messaging with
@@ -36,7 +36,7 @@ export default function Page() {
           </h2>
           <p>
             Follow orders through queues, event subscribers and a controlled
-            failure. Explain what happened using your own code and evidence.
+            failure. Try the simulations or run the Java lab on your computer.
           </p>
           <div className={styles.featureActions}>
             <Link href="/labs/artemis-messaging/">
@@ -48,19 +48,14 @@ export default function Page() {
         <aside className={styles.preparation}>
           <p className={styles.eyebrow}>Before you begin</p>
           <h3>
-            Your machine.
-            <br />
-            Your experiment.
+            Choose your route
           </h3>
           <ul>
-            <li>Java foundations</li>
-            <li>A supplied JDK 21</li>
-            <li>Your own local broker</li>
-            <li>A worksheet for predictions</li>
+            <li>Browser simulations on a tablet or computer</li>
+            <li>Java exercises with JDK 21 and a local broker</li>
           </ul>
           <p>
-            No Docker or administrator rights required. Follow the setup guide
-            before starting a station.
+            Going offline? Open the simulation and select Save offline before your trip.
           </p>
         </aside>
       </section>

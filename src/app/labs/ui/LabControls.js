@@ -1,22 +1,29 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useState, useSyncExternalStore } from 'react';
 import { commandText, labRoot } from '../content/lab.mjs';
 import { AnswerOptions } from '@/app/ui/question/AnswerOptions';
 import styles from './labs.module.scss';
 
 const PlatformContext = createContext({ platform: 'windows', setPlatform: () => {} });
 const preferenceKey = 'launch-training-labs-platform';
+function storedPlatform() {
+  try {
+    return sessionStorage.getItem(preferenceKey) === 'unix' ? 'unix' : 'windows';
+  } catch {
+    return 'windows';
+  }
+}
+function subscribePlatform(listener) {
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
+}
 export function PlatformProvider({ children }) {
-  const [platform, setPlatform] = useState('windows');
-  useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(preferenceKey);
-      if (saved === 'unix') setPlatform(saved);
-    } catch { /* Storage may be unavailable; commands still work. */ }
-  }, []);
+  const saved = useSyncExternalStore(subscribePlatform, storedPlatform, () => 'windows');
+  const [selected, setSelected] = useState(null);
+  const platform = selected ?? saved;
   function choose(value) {
-    setPlatform(value);
+    setSelected(value);
     try { sessionStorage.setItem(preferenceKey, value); } catch { /* Session-only preference. */ }
   }
   return <PlatformContext.Provider value={{ platform, setPlatform: choose }}>{children}</PlatformContext.Provider>;
@@ -29,7 +36,7 @@ export function PlatformPicker() {
       <option value="windows">Windows · cmd.exe</option>
       <option value="unix">Linux / macOS · shell</option>
     </select>
-    <span>Kept for this browser session. No learning progress is saved.</span>
+    <span>This browser remembers the command platform for this session. Keep your Java results in your worksheet.</span>
   </div>;
 }
 export function CommandStep({ step }) {

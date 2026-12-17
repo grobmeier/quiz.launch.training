@@ -11,10 +11,10 @@ export const labs = [
     title: lab.title,
     topic: lab.level,
     count: 3,
-    device: "JDK 21",
+    device: "Browser or JDK 21",
     duration: lab.duration,
     description:
-      "Follow orders through queues, independent subscribers, acknowledgement, retry and dead letters on your own local broker.",
+      "Follow orders through queues, independent subscribers, acknowledgement, retry and dead letters in an offline simulation or with your own Java broker.",
   },
   {
     id: "langchain-on-the-train",

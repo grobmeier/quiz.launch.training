@@ -36,8 +36,17 @@ const quizzes = readFileSync(join(root,'quizzes/index.html'),'utf8');
 assert.equal((quizzes.match(/<article/g) || []).length, 10, 'Quizzes route initially includes the ten quizzes');
 const overview = readFileSync(join(root,'labs/artemis-messaging/index.html'),'utf8');
 assert.ok(overview.includes(lab.accessNote));
+const explorer = 'labs/artemis-messaging/queues/explore/';
+const explorerLink = 'href="/' + explorer + 'index.html"';
+assert.ok(overview.includes(explorerLink));
+for (const asset of ['index.html', 'station.js', 'station.css', 'queue.js', 'lessons.js', 'reference.js', 'worker.js']) {
+  const contents = readFileSync(join(root, explorer, asset), 'utf8');
+  assert.ok(contents.length && !/https?:\/\//i.test(contents), 'Standalone local asset: ' + asset);
+}
 for (const s of stations) {
   const html = readFileSync(join(root,`labs/artemis-messaging/${s.id}/index.html`),'utf8');
+  const section = ['', '', '#events', '#recovery'][s.number];
+  assert.ok(html.includes('href="/' + explorer + 'index.html' + section + '"'));
   assert.ok(html.includes(s.title));
   assert.equal((html.match(/<legend>/g) || []).length, 3);
   assert.equal((html.match(/<summary>Hint /g) || []).length, 2);
@@ -59,7 +68,7 @@ function audit(dir) {
   }
 }
 audit(root);
-console.log(`Verified ${paths.length} direct static routes, worksheet and public export boundary.`);
+console.log(`Verified ${paths.length} direct static routes, three offline Artemis stations, worksheet and public export boundary.`);
 
 const trainPath = '/labs/langchain-on-the-train/';
 const trainHtml = readFileSync(join(root,trainPath,'index.html'),'utf8');
