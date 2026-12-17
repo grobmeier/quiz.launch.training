@@ -251,6 +251,8 @@ window.addEventListener('beforeprint', () => {
 });
 window.addEventListener('afterprint', () => closed?.forEach(el => { el.open = false; }));
 byId('print').onclick = () => window.print();
+byId('reset').disabled = false;
+byId('print').disabled = false;
 
 const save = byId('save');
 const notice = byId('offline');

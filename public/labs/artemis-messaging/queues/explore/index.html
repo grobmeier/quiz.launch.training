@@ -13,7 +13,7 @@
   <div class="wrap bar">
     <a class="online" href="../../">← Artemis Lab</a>
     <strong>Apache Artemis</strong>
-    <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg><span>Save offline</span></button>
+    <button id="save" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg><span>Loading…</span></button>
   </div>
 </header>
 <main class="wrap">
@@ -25,7 +25,7 @@
   <p role="status" id="offline"></p>
   <div class="heading">
     <div><p class="label">Apache Artemis · Simulation</p><h1 tabindex="-1">Follow an order</h1></div>
-    <button id="reset">↺ Reset station</button>
+    <button id="reset" disabled>↺ Reset station</button>
   </div>
   <p class="intro">The shop sends a message for each order. Artemis is the <b>broker</b>. Think of it as a dispatch desk with a tray of jobs for the shipping team.</p>
   <noscript>Turn on JavaScript for the simulation. The reading guide below works without it.</noscript>
@@ -133,7 +133,7 @@ Bob    A02 A04 A06 A08 A10</pre>
     </div>
   </details>
   <footer>
-    <button id="print">Print or save PDF</button>
+    <button id="print" disabled>Print or save PDF</button>
     <a class="online" href="../">Run Station 1 with Java ↗</a>
     <small>Save offline includes all three simulations and their reading guides. The lab and Java links need a connection.</small>
   </footer>

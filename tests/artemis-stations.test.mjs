@@ -65,3 +65,10 @@ test('An offline bookmark selects the cached shell regardless of station fragmen
   }
   handlers.fetch({ request: { method: 'GET', url: scope + 'other.js' }, respondWith() { assert.fail(); } });
 });
+
+test('The page cannot accept taps before the station module binds its handlers', () => {
+  const html = readFileSync(new URL('../public/labs/artemis-messaging/queues/explore/index.html', import.meta.url), 'utf8');
+  for (const id of ['save', 'reset', 'print']) {
+    assert.match(html, new RegExp('<button id="' + id + '" disabled>'));
+  }
+});
