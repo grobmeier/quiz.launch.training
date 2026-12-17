@@ -26,3 +26,13 @@ writeFileSync(
   `const files=${JSON.stringify(files)},version="${version}";\n${template}`,
 );
 console.log("Offline course:", files.length, "files");
+
+const artemis = 'out/labs/artemis-messaging/queues/explore/';
+const assets = ['index.html', 'station.css', 'queue.js', 'station.js', 'lessons.js', 'reference.js'];
+const manifest = assets.map(name => [
+  name, 'sha256-' + createHash('sha256').update(readFileSync(artemis + name)).digest('base64'),
+]);
+const signature = createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
+const worker = readFileSync('scripts/artemis-worker.js', 'utf8');
+writeFileSync(artemis + 'worker.js', `const files=${JSON.stringify(manifest)},version="artemis-queue-${signature}";\n${worker}`);
+console.log('Offline Artemis stations:', assets.length, 'files');

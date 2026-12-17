@@ -1,12 +1,12 @@
 # Messaging with Apache Artemis — worksheet
 
-Content version: 1.0.1 | Reference revision: b71a2e92f276ff3b07c7801b0dde604b52f11b68
+Content version: 1.1.0 | Reference revision: 908dde62b2362ba59498a6c351b62e1bf6e99a4e
 
 https://github.com/grobmeier/artemis-java-jumpstart
 
 Source, exercises and worked solutions are available on GitHub.
 
-An online shop accepts orders while billing and shipping work independently. Follow an order through queues, events and a controlled failure, using evidence from your own local broker.
+An online shop accepts orders while billing and shipping work independently. Follow an order through queues, events and a controlled failure.
 
 ## Prepare
 
@@ -14,9 +14,17 @@ An online shop accepts orders while billing and shipping work independently. Fol
 
 - A supplied JDK 21 and four separate cmd.exe terminals on Windows, or shells on Linux/macOS.
 
-- A checkout of the public training repository for editable source, or the trainer’s verified runtime ZIP for demonstrations.
+- Use a source checkout for coding. A trainer-supplied runtime ZIP supports all three demonstrations.
 
 - Your own local broker. Docker, administrator rights and a remote broker are not required.
+
+Source route. Start here if you have no runtime ZIP. Clone the repository below or extract the linked source archive. A folder with pom.xml and mvnw.cmd needs a build. Allow network access for the first build.
+
+Runtime route. Extract the complete trainer package. Find lib/broker.jar, lib/lab.jar and scripts in the same project folder. Check Java, skip the three source steps, then open the terminals. You can finish the demonstrations without editing Java.
+
+Keep the folder in the same location after the first broker start. The broker checks the path to protect your messages.
+
+Source ZIP: https://github.com/grobmeier/artemis-java-jumpstart/archive/908dde62b2362ba59498a6c351b62e1bf6e99a4e.zip
 
 The trainer can distribute a verified runtime ZIP and JDK 21 before the session. Extract both and follow RUN.md; local demonstrations need no Maven or network. Editing exercises needs the full source and a build environment. An offline source build additionally requires a prepared Maven Wrapper distribution and dependency/plugin cache. A runtime ZIP alone cannot compile exercises.
 
@@ -28,13 +36,13 @@ Record predictions, business-ID sets and explanations locally. Nothing is submit
 
 ## Common setup
 
-Verify java -version and javac -version use the supplied JDK 21. Set JAVA_HOME to its root in every terminal before building or running scripts. Use approved company proxy/certificate settings. Runtime-only learners extract the trainer ZIP and begin at broker start; source learners build first.
+Verify java -version and javac -version use the supplied JDK 21. Set JAVA_HOME to its root in every terminal before building or running scripts. Use approved company proxy/certificate settings. Runtime ZIP users skip the source steps. Everyone checks the four terminal folders before broker start.
 
-### Every terminal — environment — Check your JDK before cloning or starting scripts
+### Every terminal — environment — Check Java in each terminal
 
 Any directory
 
-Use JDK 21 and set JAVA_HOME to its root directory in every terminal. The Windows examples use Command Prompt (cmd.exe), not PowerShell: type cmd if your terminal starts PowerShell. In cmd.exe use set "JAVA_HOME=C:\path\to\jdk-21"; in a Unix shell use export JAVA_HOME="/path/to/jdk-21". Replace the example with your real JDK path, then add its bin directory to PATH. New terminals do not inherit settings made in another terminal.
+Use JDK 21. On Windows, type cmd if your terminal opens PowerShell. Set JAVA_HOME to the JDK folder containing bin. Use set "JAVA_HOME=C:\Tools\jdk-21" and then set "PATH=%JAVA_HOME%\bin;%PATH%" in cmd.exe. In a shell use export JAVA_HOME="/path/to/jdk-21" and then export PATH="$JAVA_HOME/bin:$PATH". Replace the sample path. Repeat in each new terminal before checking the versions.
 
 **Windows cmd.exe**
 
@@ -54,18 +62,18 @@ printenv JAVA_HOME
 
 Observe: Both version commands report 21. JAVA_HOME names the JDK directory containing bin, not bin itself. Stop here and ask your trainer for the supplied JDK if either command fails.
 
-### Setup terminal — Get the source on a personal branch
+### Setup terminal — source only — Get the source once
 
 Parent directory for your training checkout
 
-Clone the public training repository. Replace YOUR_GITHUB_NAME with your username or another personal branch label. The branch starts at the verified revision below, even while main changes. These commands need Git and initial download access. A GitHub Code → Download ZIP download is source and still needs this build; it is different from the prebuilt runtime ZIP containing lib/lab.jar. If you have the runtime ZIP, extract it fully, follow RUN.md, and skip this source-build step. After cd, run subsequent steps from this repository root.
+For a fresh clone, run each command in order. Stop if a command fails. The local branch needs no GitHub account. If you extracted the source archive, open its folder and skip these commands. Runtime ZIP users skip to the terminal check.
 
 **Windows cmd.exe**
 
 ```bat
 git clone https://github.com/grobmeier/artemis-java-jumpstart.git
 cd artemis-java-jumpstart
-git switch -c feature/YOUR_GITHUB_NAME-labs b71a2e92f276ff3b07c7801b0dde604b52f11b68
+git switch -c feature/my-artemis-lab 908dde62b2362ba59498a6c351b62e1bf6e99a4e
 ```
 
 **Linux/macOS shell**
@@ -73,14 +81,14 @@ git switch -c feature/YOUR_GITHUB_NAME-labs b71a2e92f276ff3b07c7801b0dde604b52f1
 ```sh
 git clone https://github.com/grobmeier/artemis-java-jumpstart.git
 cd artemis-java-jumpstart
-git switch -c feature/YOUR_GITHUB_NAME-labs b71a2e92f276ff3b07c7801b0dde604b52f11b68
+git switch -c feature/my-artemis-lab 908dde62b2362ba59498a6c351b62e1bf6e99a4e
 ```
 
-Observe: The source checkout is open on your personal branch at the reference revision. If cloning or switching fails, stop here; do not run later commands in a different directory.
+Observe: The project folder contains pom.xml, mvnw.cmd and scripts. Keep this folder open for the next two steps.
 
 ### Setup terminal — source checkout only — Check the unbuilt source
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Run this before compilation. It does not need a lab JAR or a broker. If it fails, fix the reported JDK, JAVA_HOME or incomplete-download problem before continuing. Runtime ZIP users skip this source-only step.
 
@@ -100,7 +108,7 @@ Observe: BUILD_READY. The JDK and Maven Wrapper are present. Network/proxy acces
 
 ### Setup terminal — source checkout only — Build and verify before opening broker terminals
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Only continue after the previous check succeeds. The first build downloads dependencies and runs real broker tests, so allow several minutes. Stop and read the build error if it fails. Runtime ZIP users skip this source-only step.
 
@@ -118,11 +126,33 @@ Only continue after the previous check succeeds. The first build downloads depen
 
 Observe: BUILD SUCCESS. The training profile builds editable exercises and separate reference solutions. Its tests verify the reference implementation; green CI does not grade every trainee solution.
 
+### Terminals 1 to 4 — both routes — Open four terminals in the same folder
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Use the lab folder in each window. Change directory with cd /d "C:\Training\Artemis Lab" in cmd.exe or cd "/path/to/lab" in a shell. Substitute your folder. Repeat the Java check above. Run this folder check in each window.
+
+**Windows cmd.exe**
+
+```bat
+cd
+dir /b scripts\broker.cmd scripts\doctor.cmd scripts\lab.cmd
+```
+
+**Linux/macOS shell**
+
+```sh
+pwd
+ls scripts/broker.sh scripts/doctor.sh scripts/lab.sh
+```
+
+Observe: All four windows show the same folder and three scripts. Reserve Terminal 1 for the broker. Use Terminals 2 and 3 for clients and Terminal 4 for extra sends.
+
 ### Terminal 1 — broker — Start the broker in the foreground
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
-Keep this terminal open. Do not paste client commands into it. Wait for BROKER_READY before continuing in another terminal.
+Start one broker only. It stays in the foreground. Leave this window open even when no prompt returns. Wait for BROKER_READY. Then switch to Terminal 3.
 
 **Windows cmd.exe**
 
@@ -140,9 +170,9 @@ Observe: BROKER_READY. Default TCP address: 127.0.0.1:61616, local loopback only
 
 ### Terminal 3 — inspection — Check the runtime connection
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
-Open a separate terminal in the same lab root. All station commands below use explicit namespaces. For a repeat, replace the namespace in every cooperating client with a fresh value.
+Use Terminal 3 in the same lab root. The station commands use explicit namespaces. For a repeat, replace the namespace in every cooperating client with a fresh value.
 
 **Windows cmd.exe**
 
@@ -156,7 +186,21 @@ Open a separate terminal in the same lab root. All station commands below use ex
 ./scripts/doctor.sh runtime
 ```
 
-Observe: TCP and authentication successful. The broker remains running in Terminal 1.
+Observe: Look for Profile=local and “TCP, authentication successful”. The connection check prints “Broker connection verified.” Older versions print “Port is occupied by the broker.” Both mean success after authentication. Keep Terminal 1 open. Start Station 1 next.
+
+## Troubleshooting
+
+**No prompt after BROKER_READY** — This is normal. Leave Terminal 1 open. Use Terminal 3 for the connection check. A second start in this folder reports “Broker is running or reset is active”.
+
+**Script or build artifact missing** — Check the current folder in this terminal. It must contain scripts. Source needs BUILD SUCCESS. A runtime package needs both JARs under lib. On Linux or macOS, use chmod +x scripts/*.sh and, for source only, chmod +x mvnw if extraction removed execute permissions.
+
+**Port is occupied at startup** — Check whether your own broker already shows BROKER_READY. If another application uses 61616, leave it running. Choose a free port, for example 61620. Set LAB_PORT in every terminal before starting the broker and clients. Use set "LAB_PORT=61620" in cmd.exe or export LAB_PORT=61620 in a shell.
+
+**Broker port is unreachable** — Check that Terminal 1 still shows a running broker. Compare its host and port with the doctor output. Use the same lab folder, local profile and port in each terminal. Repeat the connection check before sending.
+
+**Data path or ownership refused** — Return to the original folder or extract a fresh copy into a new folder. Keep the existing data and ownership markers intact.
+
+**Unexpected count or timeout** — Check the scenario and namespace in each terminal. A namespace separates one experiment from another. For example, change pilot-q1 to pilot-q1b in every S01 command for a new run. Stop the old clients first. Never send a second batch blindly.
 
 lab = finished demos; exercises = editable implementations; solutions = separate worked examples in the training repository. Stop clients and your broker before rebuilding changed source with -Ptraining; Windows may lock running JARs. Restart the broker after BUILD SUCCESS. Green reference CI is not automatic grading of your implementation.
 
@@ -184,9 +228,9 @@ ____________________________________________________________
 
 ### Terminal 3 — producer / inspection — Send with no worker
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
-Leave Terminal 2 idle. Terminal 1 must already show BROKER_READY. Use pilot-q1 only for a fresh run.
+Leave Terminal 2 idle. Terminal 1 must already show BROKER_READY. Use pilot-q1 only for a fresh run. Match id= across SEND and COMMIT. The order number alone can repeat across batches.
 
 **Windows cmd.exe**
 
@@ -206,7 +250,7 @@ Observe: Ten SEND business IDs and visible=10. Copy the ID set into your workshe
 
 ### Terminal 2 — worker Alice — Process the waiting batch
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Use the same namespace as the producer. This bounded worker exits after ten deliveries.
 
@@ -226,7 +270,7 @@ Observe: Ten COMMIT records. Reconcile the committed business IDs with the sent 
 
 ### Terminal 3 — inspection — Inspect after the worker exits
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Wait for Terminal 2 to finish before browsing.
 
@@ -246,47 +290,47 @@ Observe: visible=0. Browsing is a snapshot and excludes active deliveries.
 
 ### Terminal 2 — worker Alice — Start the first competing worker
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
-Use a new namespace, pilot-q2. This worker stays active; open Terminal 3 separately.
+Use a new namespace, pilot-q2. Leave Alice running. WAITING means the worker is active. Older versions print TIMEOUT in continuous mode. Start Bob in Terminal 3.
 
 **Windows cmd.exe**
 
 ```bat
-.\scripts\lab.cmd s02 consume --worker alice --continuous --sleep 150 --namespace pilot-q2
+.\scripts\lab.cmd s02 consume --worker alice --continuous --timeout 300000 --sleep 150 --namespace pilot-q2
 ```
 
 **Linux/macOS shell**
 
 ```sh
-./scripts/lab.sh s02 consume --worker alice --continuous --sleep 150 --namespace pilot-q2
+./scripts/lab.sh s02 consume --worker alice --continuous --timeout 300000 --sleep 150 --namespace pilot-q2
 ```
 
 Observe: Wait for READY in Terminal 2.
 
 ### Terminal 3 — worker Bob — Start the second competing worker
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Do not publish until BOTH workers show READY. Each worker owns a connection and transacted session.
 
 **Windows cmd.exe**
 
 ```bat
-.\scripts\lab.cmd s02 consume --worker bob --continuous --sleep 150 --namespace pilot-q2
+.\scripts\lab.cmd s02 consume --worker bob --continuous --timeout 300000 --sleep 150 --namespace pilot-q2
 ```
 
 **Linux/macOS shell**
 
 ```sh
-./scripts/lab.sh s02 consume --worker bob --continuous --sleep 150 --namespace pilot-q2
+./scripts/lab.sh s02 consume --worker bob --continuous --timeout 300000 --sleep 150 --namespace pilot-q2
 ```
 
 Observe: Wait for READY in Terminal 3.
 
 ### Terminal 4 — producer / inspection — Send shared work
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Only after both READY signals. Keep the workers running until the combined committed set is complete.
 
@@ -302,7 +346,7 @@ Only after both READY signals. Keep the workers running until the combined commi
 ./scripts/lab.sh s02 produce --count 10 --namespace pilot-q2
 ```
 
-Observe: Both workers participate. The union of their committed IDs equals the sent set, and their sets are disjoint in this controlled failure-free run. An equal split or alternating order is not required.
+Observe: Look at Terminals 2 and 3 for action=COMMIT. Both workers participate. The union of their committed IDs equals the sent set, and their sets are disjoint in this controlled failure-free run. An equal split or alternating order is not required.
 
 My evidence / sent and committed ID sets:
 
@@ -312,23 +356,21 @@ ____________________________________________________________
 
 ### Terminals 2 and 3 — workers — Stop both workers after the complete set
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Use Ctrl+C in each worker terminal after all ten business IDs have committed. Do not crash during processing in this experiment; Station 3 covers that case.
 
 Observe: Both worker processes have exited.
 
-### Terminal 4 — producer / inspection — Create a backlog
+### Terminal 4 — inspection — Check the empty queue before sending
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
-First confirm visible=0, then send three orders while both workers remain stopped.
+Both workers must have exited. Stop here if the count differs. Compare the sent and committed IDs before sending more.
 
 **Windows cmd.exe**
 
 ```bat
-.\scripts\lab.cmd s02 browse --namespace pilot-q2
-.\scripts\lab.cmd s02 produce --count 3 --namespace pilot-q2
 .\scripts\lab.cmd s02 browse --namespace pilot-q2
 ```
 
@@ -336,6 +378,26 @@ First confirm visible=0, then send three orders while both workers remain stoppe
 
 ```sh
 ./scripts/lab.sh s02 browse --namespace pilot-q2
+```
+
+Observe: visible=0. Only now send the next batch.
+
+### Terminal 4 — producer / inspection — Create a backlog
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Send three orders while both workers remain stopped.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\lab.cmd s02 produce --count 3 --namespace pilot-q2
+.\scripts\lab.cmd s02 browse --namespace pilot-q2
+```
+
+**Linux/macOS shell**
+
+```sh
 ./scripts/lab.sh s02 produce --count 3 --namespace pilot-q2
 ./scripts/lab.sh s02 browse --namespace pilot-q2
 ```
@@ -392,33 +454,11 @@ My answer and reason: ________________________________________
 
 My answer and reason: ________________________________________
 
-### 5. Adapt
-
-Complete or extend AExercise.java in the exercises module. Implement the producer and transacted consumer using direct Jakarta Messaging calls. Change batch size and processing delay, predict the new result, then compare the ID sets. Use a fresh namespace in every exercise client; A uses S02 destinations. Before rebuilding with -Ptraining, stop all clients and your local broker; Windows may lock running JARs. After BUILD SUCCESS, restart the broker and repeat with a fresh namespace. Worked solutions remain in the separate solutions module.
-
-My changed condition, prediction and result:
-
-____________________________________________________________
-
-Which suggestion did you accept or reject, and what evidence informed that decision?
-
-My reflection:
-
-____________________________________________________________
-
-### Completion (self-assessment)
-
-- [ ] I showed waiting work and an empty queue after processing.
-
-- [ ] I reconciled all business IDs and explained shared consumption.
-
-- [ ] I changed batch size or delay in exercise A and compared the evidence.
-
-### Cleanup
+### Clean up the demonstration
 
 ### Terminal 2 — worker — Drain the known three-order backlog
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Both continuous workers must be stopped. Process the three orders created in the Break step.
 
@@ -438,7 +478,7 @@ Observe: Three COMMITs, then process exit.
 
 ### Terminal 4 — inspection — Confirm the station is clear
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Wait for the cleanup worker to exit. Leave the local broker running for Station 2.
 
@@ -455,6 +495,154 @@ Wait for the cleanup worker to exit. Leave the local broker running for Station 
 ```
 
 Observe: visible=0. If your adaptation used another namespace, drain its known remaining count separately.
+
+### 5. Adapt
+
+Runtime ZIP users predict the change and skip to the reflection.
+
+Implement the producer and transacted consumer in AExercise.java. Use the S02 queue. Change the batch size to four. Predict how many commits you will see.
+
+Source only: exercises/src/main/java/de/jumpstart/AExercise.java · https://github.com/grobmeier/artemis-java-jumpstart/blob/908dde62b2362ba59498a6c351b62e1bf6e99a4e/docs/exercises.md
+
+Source only. Finish the demonstration and cleanup first. The exercises launcher exits with code 2 until you implement the task. The lab launcher always runs the finished demo. Stop the clients. Use a fresh namespace for each attempt.
+
+### Terminal 4 — control — Stop the broker before rebuilding
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Close all clients first. Windows can lock running JARs.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\broker.cmd stop
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/broker.sh stop
+```
+
+Observe: Wait for Terminal 1 to return to its prompt.
+
+### Terminal 1 — source — Rebuild the edited source
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Run this in the source folder. Stop if the build fails.
+
+**Windows cmd.exe**
+
+```bat
+.\mvnw.cmd -Ptraining clean verify
+```
+
+**Linux/macOS shell**
+
+```sh
+./mvnw -Ptraining clean verify
+```
+
+Observe: BUILD SUCCESS checks the reference code. Run your own exercise below to check your changes.
+
+### Terminal 1 — broker — Start the broker in the foreground
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Start one broker only. It stays in the foreground. Leave this window open even when no prompt returns. Wait for BROKER_READY. Then switch to Terminal 3.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\broker.cmd start
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/broker.sh start
+```
+
+Observe: BROKER_READY. Default TCP address: 127.0.0.1:61616, local loopback only.
+
+### Terminal 3 — inspection — Check the runtime connection
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Use Terminal 3 in the same lab root. The station commands use explicit namespaces. For a repeat, replace the namespace in every cooperating client with a fresh value.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\doctor.cmd runtime
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/doctor.sh runtime
+```
+
+Observe: Look for authentication successful. Now test your changes.
+
+### Terminal 3 — exercise A — Send four orders
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Run your rebuilt producer first.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\exercises.cmd A produce --count 4 --namespace task-a
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/exercises.sh A produce --count 4 --namespace task-a
+```
+
+Observe: Four SEND records.
+
+### Terminal 2 — exercise A — Consume the four orders
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Use the same namespace. Compare the IDs with Terminal 3.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\exercises.cmd A consume --worker alice --count 4 --namespace task-a
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/exercises.sh A consume --worker alice --count 4 --namespace task-a
+```
+
+Observe: Four matching COMMIT records. The worker exits.
+
+My changed condition, prediction and result:
+
+____________________________________________________________
+
+Which suggestion did you accept or reject, and what evidence informed that decision?
+
+My reflection:
+
+____________________________________________________________
+
+### Completion (self-assessment)
+
+- [ ] I showed waiting work and an empty queue after processing.
+
+- [ ] I reconciled all business IDs and explained shared consumption.
+
+- [ ] I drained the three waiting orders and checked visible=0.
 
 ## Station 2: Events and independent subscribers
 
@@ -480,7 +668,7 @@ ____________________________________________________________
 
 ### Terminal 2 — billing — Create the billing interest
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Terminal 1 remains the local broker. Billing and shipping use independent non-durable consumers, each with its own connection. Start the other subscriber and producer within the five-minute receive timeout; if you time out before publishing, restart both in a fresh namespace before sending.
 
@@ -500,7 +688,7 @@ Observe: READY in Terminal 2, before publishing.
 
 ### Terminal 3 — shipping — Create the shipping interest
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Use the same topic namespace and a separate process. Do not publish yet.
 
@@ -520,7 +708,7 @@ Observe: READY in Terminal 3. Both subscribers must now be ready.
 
 ### Terminal 4 — producer — Publish the first three events
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Only after both subscribers show READY. Record the SEND IDs and compare them with each subscriber’s COMMIT set after both exit.
 
@@ -540,7 +728,7 @@ Observe: Billing receives all three business event IDs. Shipping independently r
 
 ### Terminal 2 — late subscriber — Create a late interest
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 The initial billing process has exited. This new non-durable subscriber is created after the first batch. Its CLI subscription label does not register an offline durable identity.
 
@@ -560,7 +748,7 @@ Observe: READY for late, with no replay of the earlier three events.
 
 ### Terminal 4 — producer — Publish two future events
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Wait for late to show READY first. Compare its set only with this second SEND set.
 
@@ -586,7 +774,7 @@ ____________________________________________________________
 
 ### Terminal 4 — producer — Publish before the next subscriber exists
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 All prior bounded subscribers must have exited. Predict the result before sending. Use a fresh namespace for this controlled missing-history experiment.
 
@@ -606,7 +794,7 @@ Observe: Two SEND records. There is no active non-durable subscriber to receive 
 
 ### Terminal 2 — new subscriber — Observe missing history with a bounded wait
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Now subscribe, without sending any new events. The five-second timeout is deliberate. Do not retry indefinitely or assume a networking failure.
 
@@ -622,7 +810,7 @@ Now subscribe, without sending any new events. The five-second timeout is delibe
 ./scripts/lab.sh s03 subscribe --subscription after --worker after --count 2 --timeout 5000 --namespace pilot-late-break
 ```
 
-Observe: READY, then TIMEOUT received=0 and exit code 2. This subscriber did not exist for the earlier sends, so the result is expected.
+Observe: READY, then TIMEOUT scenario=s03 received=0 and “Error: Receive timeout expired” with exit code 2. This is the expected result here. This subscriber did not exist for the earlier sends, so the result is expected.
 
 My evidence / sent and committed ID sets:
 
@@ -672,9 +860,165 @@ My answer and reason: ________________________________________
 
 My answer and reason: ________________________________________
 
+### Clean up the demonstration
+
+### Terminals 2 and 3 — subscribers — Close remaining non-durable consumers
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+The bounded subscribers should have exited. Stop any adaptation consumers still running with Ctrl+C. Keep the local broker in Terminal 1 for Station 3.
+
+Observe: No subscriber process remains active. Non-durable subscription resources disappear with their connections; there is no durable identity to unsubscribe in S03.
+
 ### 5. Adapt
 
-Complete or extend BExercise.java in the exercises module. Create a third independent interest (for example, analytics), each on its own connection, using the same topic. Start all three and confirm READY before publishing. Predict which future IDs each receives. Use a fresh exercise namespace; do not replace independent subscriptions with consumers sharing one queue. Before rebuilding with -Ptraining, stop all clients and your local broker; Windows may lock running JARs. After BUILD SUCCESS, restart the broker and repeat with a fresh namespace.
+Runtime ZIP users predict the change and skip to the reflection.
+
+Implement the topic subscriber in BExercise.java. Add analytics as a third service. In this new batch, run analytics and shipping while billing is offline. Predict who will receive the two events.
+
+Source only: exercises/src/main/java/de/jumpstart/BExercise.java · https://github.com/grobmeier/artemis-java-jumpstart/blob/908dde62b2362ba59498a6c351b62e1bf6e99a4e/docs/exercises.md
+
+Source only. Finish the demonstration and cleanup first. The exercises launcher exits with code 2 until you implement the task. The lab launcher always runs the finished demo. Stop the clients. Use a fresh namespace for each attempt.
+
+### Terminal 4 — control — Stop the broker before rebuilding
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Close all clients first. Windows can lock running JARs.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\broker.cmd stop
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/broker.sh stop
+```
+
+Observe: Wait for Terminal 1 to return to its prompt.
+
+### Terminal 1 — source — Rebuild the edited source
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Run this in the source folder. Stop if the build fails.
+
+**Windows cmd.exe**
+
+```bat
+.\mvnw.cmd -Ptraining clean verify
+```
+
+**Linux/macOS shell**
+
+```sh
+./mvnw -Ptraining clean verify
+```
+
+Observe: BUILD SUCCESS checks the reference code. Run your own exercise below to check your changes.
+
+### Terminal 1 — broker — Start the broker in the foreground
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Start one broker only. It stays in the foreground. Leave this window open even when no prompt returns. Wait for BROKER_READY. Then switch to Terminal 3.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\broker.cmd start
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/broker.sh start
+```
+
+Observe: BROKER_READY. Default TCP address: 127.0.0.1:61616, local loopback only.
+
+### Terminal 3 — inspection — Check the runtime connection
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Use Terminal 3 in the same lab root. The station commands use explicit namespaces. For a repeat, replace the namespace in every cooperating client with a fresh value.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\doctor.cmd runtime
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/doctor.sh runtime
+```
+
+Observe: Look for authentication successful. Now test your changes.
+
+### Terminal 2 — exercise B — Start analytics
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Use your rebuilt subscriber. Leave it running.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\exercises.cmd B subscribe --worker analytics --subscription analytics --count 2 --timeout 300000 --namespace task-b
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/exercises.sh B subscribe --worker analytics --subscription analytics --count 2 --timeout 300000 --namespace task-b
+```
+
+Observe: READY for analytics.
+
+### Terminal 3 — shipping — Start shipping
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Use the finished demo as a second independent subscriber.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\lab.cmd s03 subscribe --worker shipping --subscription shipping --count 2 --timeout 300000 --namespace task-b
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/lab.sh s03 subscribe --worker shipping --subscription shipping --count 2 --timeout 300000 --namespace task-b
+```
+
+Observe: READY for shipping.
+
+### Terminal 4 — producer — Publish after both READY signals
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Leave billing offline. Send one batch only.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\lab.cmd s03 produce --count 2 --namespace task-b
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/lab.sh s03 produce --count 2 --namespace task-b
+```
+
+Observe: Each active subscriber commits the same two IDs and exits. Billing gets no history.
 
 My changed condition, prediction and result:
 
@@ -692,17 +1036,7 @@ ____________________________________________________________
 
 - [ ] I explained the late subscriber’s two-event result and expected timeout.
 
-- [ ] I added a third independent interest and predicted its future ID set.
-
-### Cleanup
-
-### Terminals 2 and 3 — subscribers — Close remaining non-durable consumers
-
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
-
-The bounded subscribers should have exited. Stop any adaptation consumers still running with Ctrl+C. Keep the local broker in Terminal 1 for Station 3.
-
-Observe: No subscriber process remains active. Non-durable subscription resources disappear with their connections; there is no durable identity to unsubscribe in S03.
+- [ ] I can explain why a new non-durable subscriber misses earlier events.
 
 ## Station 3: Acknowledgement, retry and dead letters
 
@@ -728,7 +1062,7 @@ ____________________________________________________________
 
 ### Terminal 3 — producer — Send one identifiable order
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 The local broker remains in Terminal 1. Use a fresh namespace for this rollback experiment.
 
@@ -748,7 +1082,7 @@ Observe: One SEND. Record its business ID and JMSMessageID separately.
 
 ### Terminal 2 — worker — Receive, then roll back
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 This worker intentionally rolls back one delivery and exits. It does not commit a successful business result.
 
@@ -768,7 +1102,7 @@ Observe: RECEIVE followed by ROLLBACK for the same business ID.
 
 ### Terminal 2 — recovery worker — Receive the rolled-back work again
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Use the same namespace. This run commits the recovered delivery.
 
@@ -794,7 +1128,7 @@ ____________________________________________________________
 
 ### Terminal 3 — producer — Prepare a fresh crash experiment
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Choose a separate namespace so prior delivery attempts do not affect this comparison.
 
@@ -814,9 +1148,9 @@ Observe: One fresh business ID to compare across the crash.
 
 ### Terminal 2 — worker — Crash before JMS commit
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
-The --crash option deliberately terminates this client process. Exit code 17 is expected; the broker remains running.
+The --crash option deliberately terminates this client process. Expect exit code 17. Keep the broker running. Continue with the recovery worker in the same terminal.
 
 **Windows cmd.exe**
 
@@ -834,7 +1168,7 @@ Observe: RECEIVE, CRASH_BEFORE_JMS_COMMIT and exit 17. There is no successful JM
 
 ### Terminal 2 — recovery worker — Wait for broker detection and redelivery
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 The broker may need several seconds to detect the dead connection. Use the bounded ten-second recovery timeout.
 
@@ -854,7 +1188,7 @@ Observe: The same business ID returns with redelivery metadata, then commits. Re
 
 ### Terminal 3 — producer — Send healthy work and one invalid order
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 S06 makes order-2 invalid by setting priorityClass=invalid. Use a fresh namespace for this three-order experiment.
 
@@ -874,7 +1208,7 @@ Observe: Three SEND business IDs. Identify the business ID associated with order
 
 ### Terminal 2 — worker — Observe the attempt limit
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 count counts ALL deliveries, including rollbacks. Two healthy deliveries plus three attempts at the invalid order means five receives.
 
@@ -894,7 +1228,7 @@ Observe: Two healthy COMMITs, three ROLLBACKs for the invalid business ID, appro
 
 ### Terminal 3 — inspection — Inspect before repairing
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Wait for the worker to exit. DLQ means dead letter queue: failed work retained for investigation after the attempt limit.
 
@@ -914,7 +1248,7 @@ Observe: Exactly one failed business ID, matching order-2. Browsing does not con
 
 ### Terminal 3 — deliberate replay — Repair and replay the known failed order
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 The demonstration repairs priorityClass in both JSON payload and JMS properties, then commits its DLQ receive and new send together. Replaying without fixing invalid data would fail again.
 
@@ -934,7 +1268,7 @@ Observe: REPLAY preserves the business ID and produces a new technical JMS send.
 
 ### Terminal 2 — worker — Process the repaired work
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Consume the deliberate replay from the same namespace.
 
@@ -1004,33 +1338,11 @@ My answer and reason: ________________________________________
 
 My answer and reason: ________________________________________
 
-### 5. Adapt
-
-In DExercise.java, implement the invalid-data failure branch: rollback when priorityClass=invalid, otherwise commit after successful work. Identify receive/work/commit in the code, stop clients and the broker before rebuilding with -Ptraining, then restart the broker and repeat in a fresh namespace and predict the five-delivery result. If time remains, implement inspection and repaired replay yourself; the full exercise can continue after the pilot. Keep complete worked solutions in the separate solutions module.
-
-My changed condition, prediction and result:
-
-____________________________________________________________
-
-Which suggestion did you accept or reject, and what evidence informed that decision?
-
-My reflection:
-
-____________________________________________________________
-
-### Completion (self-assessment)
-
-- [ ] I compared one business ID and redelivery metadata across rollback and crash.
-
-- [ ] I distinguished three attempts from two retries and showed the invalid order in the DLQ.
-
-- [ ] I verified repaired replay, empty input/DLQ, and explained the commit boundary without claiming exactly-once.
-
-### Cleanup
+### Clean up the demonstration
 
 ### Terminal 3 — inspection — Verify empty input and DLQ
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Wait for the repaired worker to exit. These two snapshots should agree with your recorded commits.
 
@@ -1052,7 +1364,7 @@ Observe: Both show visible=0. If either differs, investigate your business-ID ev
 
 ### Terminal 3 — inspection — Check the acknowledgement experiments
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Both recovery workers should already have exited. Drain any adaptation namespace separately using its known count; stop remaining workers.
 
@@ -1072,6 +1384,196 @@ Both recovery workers should already have exited. Drain any adaptation namespace
 
 Observe: Both show visible=0. Continue to the lab recap to stop your owned local broker.
 
+### 5. Adapt
+
+Runtime ZIP users predict the change and skip to the reflection.
+
+Implement the consumer in DExercise.java. Roll back priorityClass=invalid and commit healthy work. Count every receive, including failed attempts. Use the demo for sending, inspection and repair.
+
+Source only: exercises/src/main/java/de/jumpstart/DExercise.java · https://github.com/grobmeier/artemis-java-jumpstart/blob/908dde62b2362ba59498a6c351b62e1bf6e99a4e/docs/exercises.md
+
+Source only. Finish the demonstration and cleanup first. The exercises launcher exits with code 2 until you implement the task. The lab launcher always runs the finished demo. Stop the clients. Use a fresh namespace for each attempt.
+
+### Terminal 4 — control — Stop the broker before rebuilding
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Close all clients first. Windows can lock running JARs.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\broker.cmd stop
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/broker.sh stop
+```
+
+Observe: Wait for Terminal 1 to return to its prompt.
+
+### Terminal 1 — source — Rebuild the edited source
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Run this in the source folder. Stop if the build fails.
+
+**Windows cmd.exe**
+
+```bat
+.\mvnw.cmd -Ptraining clean verify
+```
+
+**Linux/macOS shell**
+
+```sh
+./mvnw -Ptraining clean verify
+```
+
+Observe: BUILD SUCCESS checks the reference code. Run your own exercise below to check your changes.
+
+### Terminal 1 — broker — Start the broker in the foreground
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Start one broker only. It stays in the foreground. Leave this window open even when no prompt returns. Wait for BROKER_READY. Then switch to Terminal 3.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\broker.cmd start
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/broker.sh start
+```
+
+Observe: BROKER_READY. Default TCP address: 127.0.0.1:61616, local loopback only.
+
+### Terminal 3 — inspection — Check the runtime connection
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Use Terminal 3 in the same lab root. The station commands use explicit namespaces. For a repeat, replace the namespace in every cooperating client with a fresh value.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\doctor.cmd runtime
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/doctor.sh runtime
+```
+
+Observe: Look for authentication successful. Now test your changes.
+
+### Terminal 3 — producer — Seed a fresh queue
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Send three orders to the S06 destination used by your exercise.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\lab.cmd s06 produce --count 3 --namespace task-d
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/lab.sh s06 produce --count 3 --namespace task-d
+```
+
+Observe: Three SEND records. Record the ID for order-2.
+
+### Terminal 2 — exercise D — Test your failure branch
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Run your rebuilt consumer. Stop if the results differ.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\exercises.cmd D consume --count 5 --namespace task-d
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/exercises.sh D consume --count 5 --namespace task-d
+```
+
+Observe: Two COMMIT records and three ROLLBACK records for order-2.
+
+### Terminal 3 — inspection — Check the failed order
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Wait for Terminal 2 to exit.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\lab.cmd s06 browse --target dlq --namespace task-d
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/lab.sh s06 browse --target dlq --namespace task-d
+```
+
+Observe: Only the recorded ID for order-2 is present. If it differs, do not replay.
+
+### Terminal 3 — recovery — Repair the known order
+
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
+
+Use the demo to repair and consume the order.
+
+**Windows cmd.exe**
+
+```bat
+.\scripts\lab.cmd s06 replay --count 1 --namespace task-d
+.\scripts\lab.cmd s06 consume --count 1 --namespace task-d
+```
+
+**Linux/macOS shell**
+
+```sh
+./scripts/lab.sh s06 replay --count 1 --namespace task-d
+./scripts/lab.sh s06 consume --count 1 --namespace task-d
+```
+
+Observe: REPLAY and COMMIT show the same business ID.
+
+My changed condition, prediction and result:
+
+____________________________________________________________
+
+Which suggestion did you accept or reject, and what evidence informed that decision?
+
+My reflection:
+
+____________________________________________________________
+
+### Completion (self-assessment)
+
+- [ ] I compared one business ID and redelivery metadata across rollback and crash.
+
+- [ ] I distinguished three attempts from two retries and showed the invalid order in the DLQ.
+
+- [ ] I verified repaired replay, empty input/DLQ, and explained the commit boundary without claiming exactly-once.
+
 ## Debrief and finish
 
 Each learner demonstrates one changed condition and explains the evidence.
@@ -1080,7 +1582,7 @@ Stop all workers with Ctrl+C. Ask the local broker to stop and wait for its proc
 
 ### Terminal 4 — control — Stop your local broker
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Stop all workers first, request broker stop, then wait for Terminal 1 to exit.
 
@@ -1100,7 +1602,7 @@ Observe: Broker process has exited.
 
 ### Terminal 4 — control — Optional full local reset
 
-Lab root: the folder containing mvnw.cmd (source) or RUN.md (runtime ZIP).
+Lab root: the folder with scripts and either pom.xml (source) or lib/lab.jar (runtime ZIP).
 
 Only for your stopped, exclusively owned local broker dataset. Never a shared remote broker.
 

@@ -18,9 +18,15 @@ npm run check:export
 
 The worksheet contains commands for both platforms, core tasks, spaces for local responses, content version and the reference revision. The printable route contains all stations and expands hints/reset guidance. The in-app browser exposes the print action but its native print dialog could not be inspected by automation. Review print pagination in a normal browser before publication. A print/save-to-PDF action uses the learner's local browser; it does not upload their worksheet.
 
+## Browser stations
+
+Use the exported site over HTTPS or loopback. Open the simulations from the overview. Select **Save offline**. Wait for **Ready offline**. Close the tab and disconnect. Open each station bookmark. Check the last step, both queue endings, the late subscriber and the repaired replay. A station reset must leave the other stations intact.
+
+The simulation files live in `public/labs/artemis-messaging/queues/explore/`. The build adds the worker from `scripts/artemis-worker.js`. Include each required file in the Artemis manifest in `scripts/train-offline.mjs`. Verify recorded IDs and counts against local Java runs after changing a scenario.
+
 ## Reference revision and public access
 
-The structured content pins the source revision and its matching JDK 21 Windows/Linux/macOS verification run. Source setup creates the learner branch from that exact revision, so it cannot silently select a different version of main. The current onboarding/public-access revision is `b71a2e92f276ff3b07c7801b0dde604b52f11b68` ([run 41070047281](https://github.com/grobmeier/artemis-java-jumpstart/actions/runs/41070047281)). Update revision, successful-run link and commands together when promoting a new lab revision. Download runtime artifacts before their seven-day expiry; never mirror them into this public repository.
+The structured content pins the source revision and its matching JDK 21 Windows/Linux/macOS verification run. Source setup creates the learner branch from that exact revision, so it cannot silently select a different version of main. The current onboarding/public-access revision is `908dde62b2362ba59498a6c351b62e1bf6e99a4e` ([run 50169675772](https://github.com/grobmeier/artemis-java-jumpstart/actions/runs/50169675772)). Update revision, successful-run link and commands together when promoting a new lab revision. Download runtime artifacts before their seven-day expiry; never mirror them into this public repository.
 
 The training repository is public, including Java source, exercises and worked solutions. Learners need no invitation to read or clone it. Contributions normally use forks and pull requests; public visibility grants no write or broker access. Keep the static website independent of the Java build and do not embed worked solutions in client-side assets. The local broker is the pilot default; a central trainer broker and network preflight are separate work.
 

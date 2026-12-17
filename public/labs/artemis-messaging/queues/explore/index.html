@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow an order · Station 1 · Apache Artemis Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="station.css">
+  <script type="module" src="station.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="online" href="../../">← Artemis Lab</a>
+    <strong>Apache Artemis</strong>
+    <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg><span>Save offline</span></button>
+  </div>
+</header>
+<main class="wrap">
+  <nav aria-label="Stations">
+    <a href="#queues">1 · Queues</a>
+    <a href="#events">2 · Events</a>
+    <a href="#recovery">3 · Recovery</a>
+  </nav>
+  <p role="status" id="offline"></p>
+  <div class="heading">
+    <div><p class="label">Apache Artemis · Simulation</p><h1 tabindex="-1">Follow an order</h1></div>
+    <button id="reset">↺ Reset station</button>
+  </div>
+  <p class="intro">The shop sends a message for each order. Artemis is the <b>broker</b>. Think of it as a dispatch desk with a tray of jobs for the shipping team.</p>
+  <noscript>Turn on JavaScript for the simulation. The reading guide below works without it.</noscript>
+  <section id="lab" hidden aria-label="Queue simulation">
+    <div class="phases"><span>1 &nbsp; One order</span><span>2 &nbsp; Two workers</span></div>
+    <figure>
+      <div class="scene" aria-hidden="true">
+        <div class="shop">
+          <svg viewBox="0 0 96 88" aria-hidden="true">
+            <path fill="#d0dfe5" d="M4 79h88v5H4z"/>
+            <g stroke="#14364b" stroke-width="3" stroke-linejoin="round">
+              <path fill="#fff" d="M13 25h70v54H13z"/>
+              <path fill="#90dbdb" d="M22 44h27v21H22zM58 44h16v35H58z"/>
+              <path fill="none" stroke="#fff" d="m27 58 9-9m-6 13 6-6"/>
+              <path fill="#117c99" d="M16 9h64l10 17v4a8.4 8.4 0 0 1-16.8 0 8.4 8.4 0 0 1-16.8 0 8.4 8.4 0 0 1-16.8 0 8.4 8.4 0 0 1-16.8 0A8.4 8.4 0 0 1 6 30v-4z"/>
+              <path fill="#ffefc5" d="m23 29 6-20h13l-2.4 21a8.4 8.4 0 0 1-16.8 0zm33.4 1L54 9h13l6.2 21a8.4 8.4 0 0 1-16.8 0z"/>
+            </g>
+          </svg>
+          <b>Shop</b><small id="sent"></small>
+        </div>
+        <div class="arrow">→</div>
+        <div class="tray"><b>Order queue</b><div id="boxes"></div><small id="trayText"></small></div>
+        <svg class="fork" viewBox="0 0 60 160" preserveAspectRatio="none"><path d="M0 80h14Q26 80 26 68V35Q26 28 36 28H55m-8-7 8 7-8 7M14 80Q26 80 26 92v33Q26 132 36 132H55m-8-7 8 7-8 7"/></svg>
+        <div class="people">
+          <div class="worker" id="alice">
+            <svg viewBox="0 0 64 64">
+              <circle fill="#fee2ac" cx="32" cy="32" r="32"/>
+              <path fill="#4a2f34" d="M10 48Q6 6 32 6t22 42z"/>
+              <path fill="#006c86" d="M7 64q4-20 25-20t25 20"/>
+              <path fill="#c98256" d="M25 37h14v11q-7 10-14 0z"/>
+              <path fill="#eaa477" d="M17 25q9 0 14-10 5 10 16 10v5a15 15 0 0 1-30 0z"/>
+              <path d="M25 29v1m14-1v1m-10 6q3 3 6 0"/>
+            </svg>
+            <div><b>Alice</b><small></small></div>
+          </div>
+          <div class="worker" id="bob">
+            <svg viewBox="0 0 64 64">
+              <circle fill="#b9e8e4" cx="32" cy="32" r="32"/>
+              <path fill="#2e5a89" d="M6 64q5-20 26-20t26 20"/>
+              <path fill="#c28865" d="M25 37h14v11q-7 9-14 0z"/>
+              <rect x="16" y="12" width="32" height="33" rx="15" fill="#fac39c"/>
+              <path fill="#75483b" d="M16 28q-8-18 6-18 9-11 20-2 14 2 6 20l-5-11q-11 6-22 3z"/>
+              <path d="M25 29v1m14-1v1m-10 6q3 3 6 0"/>
+            </svg>
+            <div><b>Bob</b><small></small></div>
+          </div>
+        </div>
+      </div>
+      <div id="board" hidden></div>
+      <figcaption id="counts"></figcaption>
+    </figure>
+    <div class="lesson">
+      <div>
+        <p class="label" id="kind"></p><h2 id="question"></h2>
+      </div>
+      <p id="hint"></p>
+      <div id="choices"></div>
+      <div id="ledger" hidden></div>
+      <p class="sr" id="description"></p>
+    </div>
+  </section>
+  <a id="continue" hidden></a>
+  <p id="progress" role="status"></p>
+  <details id="proof">
+    <summary>Compare with a real Artemis run</summary>
+    <div class="inside">
+      <p class="label">Recorded · Java lab · S02</p>
+      <p>These are selected fields from a local broker run. Alice stopped before commit. Your choices above change only the simulation.</p>
+      <pre>producer  SEND     id=Q-01
+browser   BROWSE   id=Q-01
+alice     RECEIVE  id=Q-01  attempt=1
+CRASH_BEFORE_JMS_COMMIT
+bob       RECEIVE  id=Q-01  attempt=2
+bob       COMMIT   id=Q-01  attempt=2
+visible=0</pre>
+      <p>Bob saw <code>JMSRedelivered=true</code>. One message reached workers twice. Only Bob confirmed it.</p>
+      <h3>Three lines from LabMain.java</h3>
+      <p>The shop sends the message <code>m</code>.</p><pre>producer.send(m);</pre>
+      <p>A worker waits for a message up to a time limit.</p><pre>Message m = consumer.receive(timeout);</pre>
+      <p>After processing, the worker confirms its transaction. The lines come from separate steps in the program.</p><pre>session.commit();</pre>
+      <h3>Ten orders in a separate run</h3>
+      <p>The table uses short labels for the recorded business IDs. We matched each <code>id=</code> on send and commit. Order numbers can repeat in the next batch.</p>
+      <pre>Sent   A01 A02 A03 A04 A05
+       A06 A07 A08 A09 A10
+Alice  A01 A03 A05 A07 A09
+Bob    A02 A04 A06 A08 A10</pre>
+      <p>Each ID appears once across the two commit lists. Another run can divide the work differently.</p>
+    </div>
+  </details>
+  <details id="guide">
+    <summary>Read the lesson step by step</summary>
+    <div class="inside">
+      <h2>One order, two possible endings</h2>
+      <ol>
+        <li>The shop is a <b>producer</b>. It sends Q-01 while both workers are away. The queue holds one waiting message.</li>
+        <li>Alice is a <b>consumer</b>. She takes Q-01 from the tray. A queue browser now sees zero waiting messages. Alice still holds a delivery.</li>
+        <li>If Alice commits, Artemis records the delivery as complete. A commit confirms the transaction. It cannot prove a parcel left the building.</li>
+        <li>If Alice stops first, the broker must detect the lost connection. Once it releases Q-01, Bob can receive the same ID on attempt 2 and commit.</li>
+      </ol>
+      <h2>One queue, two workers</h2>
+      <p>Start both workers. Send ten orders. Together, they should commit ten distinct IDs in this run. Compare the IDs on both lists with the sent IDs. A total of ten can hide a duplicate and a missing order.</p>
+      <p>Stop both workers. Send three more orders. All three wait until a worker returns.</p>
+      <h3>Check your understanding</h3>
+      <p>When can an empty tray fool you? Cover the recorded run and explain why Bob gets the same ID. Then check your answer against the trace.</p>
+    </div>
+  </details>
+  <footer>
+    <button id="print">Print or save PDF</button>
+    <a class="online" href="../">Run Station 1 with Java ↗</a>
+    <small>Save offline includes all three simulations and their reading guides. The lab and Java links need a connection.</small>
+  </footer>
+</main>
+</body>
+</html>

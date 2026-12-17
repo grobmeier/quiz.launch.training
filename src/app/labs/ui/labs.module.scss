@@ -5,6 +5,9 @@
   h3 { font-size: 1.15rem; margin: .5rem 0; line-height: 1.4; }
   p { margin: .7rem 0; }
   ul, ol { padding-left: 1.5rem; } li { margin: .5rem 0; }
+  h3[id] { scroll-margin-top: 130px; }
+  dt { margin-top: 1rem; }
+  dd { margin: .25rem 0 0; }
   section { margin: 2.5rem 0; scroll-margin-top: 130px; }
   a { color: #006b9e; text-decoration: underline; text-underline-offset: 3px; }
   button, select { font: inherit; border: 1px solid #8ea9b8; background: white; border-radius: 5px; color: #12344a; padding: .5rem .85rem; cursor: pointer; }
