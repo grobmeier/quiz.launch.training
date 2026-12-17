@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/train-offline.mjs",
     "start": "next start",
     "lint": "eslint .",
     "worksheet": "node scripts/generate-worksheet.mjs",
@@ -15,7 +15,7 @@
   "dependencies": {
     "fs": "^0.0.1-security",
     "js-yaml": "4.3.2",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "react": "19.3.0",
     "react-code-blocks": "0.1.6",
     "react-confirm-alert": "^3.0.6",

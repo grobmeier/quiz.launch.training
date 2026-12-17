@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { stations, lab } from '../src/app/labs/content/index.mjs';
 import { catalogue } from '../src/app/exams-data/catalogue.js';
 const root = new URL('../out/', import.meta.url).pathname;
-const paths = ['', 'quizzes/', 'labs/', 'labs/artemis-messaging/', 'labs/artemis-messaging/print/', ...stations.map((s) => `labs/artemis-messaging/${s.id}/`)];
+const paths = ['', 'quizzes/', 'labs/', 'labs/langchain-on-the-train/', 'labs/artemis-messaging/', 'labs/artemis-messaging/print/', ...stations.map((s) => `labs/artemis-messaging/${s.id}/`)];
 for (const { exam } of catalogue) paths.push(`exams/${exam}/`);
 const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 assert.equal(paths.filter((p) => p.startsWith('exams/')).length, 10, 'Preserve all ten existing exams');
@@ -31,7 +31,7 @@ const home = readFileSync(join(root,'index.html'),'utf8');
 assert.match(home, /Learning hub/);
 assert.match(home, /Featured lab/);
 assert.match(home, /What would you like to practise/);
-assert.equal((home.match(/<article/g) || []).length, 11, 'SSR catalogue includes the lab and ten existing quizzes');
+assert.equal((home.match(/<article/g) || []).length, 12, 'SSR catalogue includes both labs and ten existing quizzes');
 const quizzes = readFileSync(join(root,'quizzes/index.html'),'utf8');
 assert.equal((quizzes.match(/<article/g) || []).length, 10, 'Quizzes route initially includes the ten quizzes');
 const overview = readFileSync(join(root,'labs/artemis-messaging/index.html'),'utf8');
@@ -60,3 +60,15 @@ function audit(dir) {
 }
 audit(root);
 console.log(`Verified ${paths.length} direct static routes, worksheet and public export boundary.`);
+
+const trainPath = '/labs/langchain-on-the-train/';
+const trainHtml = readFileSync(join(root,trainPath,'index.html'),'utf8');
+const worker = readFileSync(join(root,trainPath,'worker.js'),'utf8');
+const files = JSON.parse(worker.match(/^const files=(\[.*\]),version=/)[1]).map(([url]) => url);
+for (const url of [trainPath, trainPath+'course.pdf', '/icons/launch-training-logo.svg']) assert.ok(files.includes(url));
+assert.ok(files.some(url => url.endsWith('.css')) && files.some(url => url.endsWith('.js')));
+assert.ok(files.every(url => url.startsWith(trainPath) || url.startsWith('/_next/static/') || url === '/icons/launch-training-logo.svg' || url === '/favicon.ico'));
+assert.ok(trainHtml.includes('Save for offline use'));
+assert.ok(readFileSync(join(root,trainPath,'course.pdf')).subarray(0,5).toString()==='%PDF-');
+assert.ok(readFileSync(join(root,'labs/index.html'),'utf8').includes(trainPath));
+assert.ok(home.includes(trainPath));

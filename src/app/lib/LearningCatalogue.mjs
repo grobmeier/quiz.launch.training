@@ -1,20 +1,36 @@
+import { lab } from "../labs/content/lab.mjs";
 export function quizTopic(exam) {
   if (exam.startsWith("spring-")) return "Spring";
   if (exam.startsWith("sql-")) return "SQL";
   if (exam === "junit") return "Testing";
   return "Java";
 }
-export function learningActivities(catalogue, lab) {
+export const labs = [
+  {
+    id: lab.id,
+    title: lab.title,
+    topic: lab.level,
+    count: 3,
+    device: "JDK 21",
+    duration: lab.duration,
+    description:
+      "Follow orders through queues, independent subscribers, acknowledgement, retry and dead letters on your own local broker.",
+  },
+  {
+    id: "langchain-on-the-train",
+    title: "LangChain on the train",
+    topic: "Python for beginners",
+    count: 4,
+    device: "Browser only",
+    duration: "Self-paced",
+    description:
+      "Trace a passenger’s question through agents, tools and RAG. Fix a wrong platform announcement on your tablet, even offline.",
+  },
+].map((item) => ({ ...item, kind: "labs", href: `/labs/${item.id}/` }));
+
+export function learningActivities(catalogue) {
   return [
-    {
-      id: lab.id,
-      kind: "labs",
-      topic: "Java foundations",
-      title: lab.title,
-      description:
-        "Three stations: queues, independent subscribers, and acknowledgement, retry and dead letters.",
-      href: `/labs/${lab.id}/`,
-    },
+    ...labs,
     ...catalogue.map((item) => ({
       id: item.exam,
       kind: "quizzes",

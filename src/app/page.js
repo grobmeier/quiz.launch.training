@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { catalogue } from "./exams-data/catalogue";
-import { lab } from "./labs/content/lab.mjs";
 import { learningActivities } from "./lib/LearningCatalogue.mjs";
 import { LearningCatalogue } from "./ui/learning/LearningCatalogue";
 import styles from "./ui/learning/learning.module.scss";
 export const metadata = {
   title: "Labs and Quizzes | Launch Training",
   description:
-    "Guided Java labs and topic quizzes. Predict, run, break, explain and adapt with Launch Training.",
+    "Guided Java and LangChain labs and topic quizzes. Predict, run, break, explain and adapt with Launch Training.",
 };
 export default function Page() {
   return (
@@ -65,14 +64,15 @@ export default function Page() {
           </p>
         </aside>
       </section>
-      <LearningCatalogue activities={learningActivities(catalogue, lab)} />
+      <p className={styles.trainLink}><a href="/labs/langchain-on-the-train/">On a tablet? Try LangChain on the train →</a></p>
+      <LearningCatalogue activities={learningActivities(catalogue)} />
       <section className={styles.context}>
         <div>
           <p className={styles.eyebrow}>Two ways to learn</p>
           <h2>Knowledge is a starting point.</h2>
           <p>
-            A quiz helps you notice gaps. A lab asks you to work with a real
-            system and explain your decisions. Use both as part of your
+            A quiz helps you notice gaps. A lab asks you to investigate an
+            experiment and explain your decisions. Use both as part of your
             practice.
           </p>
         </div>
