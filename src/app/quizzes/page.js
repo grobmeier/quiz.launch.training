@@ -1,5 +1,4 @@
 import { catalogue } from "../exams-data/catalogue";
-import { lab } from "../labs/content/lab.mjs";
 import { learningActivities } from "../lib/LearningCatalogue.mjs";
 import { LearningCatalogue } from "../ui/learning/LearningCatalogue";
 import styles from "../ui/learning/learning.module.scss";
@@ -21,7 +20,7 @@ export default function Page() {
       </section>
       <LearningCatalogue
         initialFormat="quizzes"
-        activities={learningActivities(catalogue, lab)}
+        activities={learningActivities(catalogue)}
       />
     </main>
   );

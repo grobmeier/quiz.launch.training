@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { filterActivities } from "@/app/lib/LearningCatalogue.mjs";
 import { QuizActions } from "./QuizActions";
@@ -26,7 +25,7 @@ export function LearningCatalogue({ activities, initialFormat = "all" }) {
           <input
             ref={searchRef}
             type="search"
-            placeholder="Try Java, messaging or Spring…"
+            placeholder="Try Python, messaging or Spring…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -80,12 +79,12 @@ export function LearningCatalogue({ activities, initialFormat = "all" }) {
             {item.kind === "labs" ? (
               <>
                 <div className={styles.cardTags}>
-                  <span>3 stations</span>
-                  <span>JDK 21</span>
+                  <span>{item.count} stations</span>
+                  <span>{item.device}</span>
                 </div>
-                <Link className={styles.cardLink} href={item.href}>
+                <a className={styles.cardLink} href={item.href}>
                   Explore lab <span aria-hidden="true">→</span>
-                </Link>
+                </a>
               </>
             ) : (
               <QuizActions exam={item.id} href={item.href} />

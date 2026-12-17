@@ -2,6 +2,8 @@
 
 A public learning site built with Next.js App Router and exported as static files. The root is a learning hub for Labs and Quizzes. The dedicated quiz catalogue is at `/quizzes/`; existing questions remain at `/exams/<exam-name>/`. Format/topic filters do not alter exam progress. Cards retain Continue/Restart for a started quiz. The first practical lab is **Messaging with Apache Artemis**, with three stations at `/labs/artemis-messaging/`.
 
+The second lab, [LangChain on the train](/labs/langchain-on-the-train/), contains 16 lessons for touch and keyboard users. The browser replays recorded examples and evaluates the display rules. It stores progress and the chosen checks on this device. The lab uses no Python runtime or remote model calls.
+
 ## Develop and verify
 
 Use Node 24 LTS (Node 22.13+ is also supported) and npm:
@@ -22,13 +24,19 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory out
 
 Open [the Labs preview](http://127.0.0.1:4173/labs/). For active development use `npm run dev`. The site uses its existing system-font stack, so builds do not need to fetch a Google font.
 
-## Learning pages and Java code
+## LangChain course and offline files
+
+Edit the lessons, activities and glossary in `src/app/labs/langchain-on-the-train/`. Keep recorded output distinct from scripted replies and browser calculations. Run `node scripts/train-book.mjs > /tmp/train-book.html` to create the print document. Print it from Chromium at A4 size with backgrounds enabled and browser headers disabled. Save the PDF to `public/labs/langchain-on-the-train/course.pdf`. Check the page breaks and links after each content change.
+
+The build generates a worker from the exported page, local assets and PDF. The worker controls only this lab. Each set of files has a separate cache name. Installation checks the file hashes before activation. A failed installation leaves the previous active copy available. Test the production export on localhost or HTTPS. Save the lab, disconnect, close the tab and reopen the same URL. Check lesson navigation, progress, the final exercise and PDF access. Removing the copy leaves progress intact.
+
+## Artemis learning pages and Java code
 
 Only deliberately authored learning instructions, commands, hints and self-checks belong here. The Java source, complete worked solutions, trainer guide and runtime artifacts live in the public [Artemis training repository](https://github.com/grobmeier/artemis-java-jumpstart). No invitation is needed to read or clone it; contributors use forks and pull requests unless they have direct write access. Keep the website build independent: link to the training repository rather than embedding Java source, runtime binaries or complete worked solutions in website assets. Never add credentials or private keys to either repository.
 
 Structured lab content lives in `src/app/labs/content/`. The same content drives the learning pages, printable view and Markdown worksheet. After editing it, run `npm run worksheet` and commit the regenerated `public/labs/artemis-messaging-worksheet.md`. CI fails if the download differs from the source. See [maintenance and validation](docs/labs-maintenance.md).
 
-Station self-checks reuse the existing answer presentation and question data shape. They keep state in memory and do not read or write exam scoring/storage. Only the selected command platform is saved in sessionStorage; no personal learning progress or answers are sent to a server. Quizzes and Labs use the same self-hosted Plausible snippet as Grobmeier Solutions: https://analytics.grobmeier.de/js/plausible.js with data-domain="grobmeier.solutions". Analytics remain page-level; no lab answer events were added. The export check requires exactly one matching tracker on each learning and exam page. Plausible supports one root-domain site ID across its subdomains; the existing pushState integration handles page navigation without a second pageview hook.
+Artemis station self-checks reuse the existing answer presentation and question data shape. They keep state in memory and do not read or write exam scoring/storage. Only the selected command platform is saved in sessionStorage; no personal learning progress or answers are sent to a server. Quizzes and Labs use the same self-hosted Plausible snippet as Grobmeier Solutions: https://analytics.grobmeier.de/js/plausible.js with data-domain="grobmeier.solutions". Analytics remain page-level; no lab answer events were added. The export check requires exactly one matching tracker on each learning and exam page. Plausible supports one root-domain site ID across its subdomains; the existing pushState integration handles page navigation without a second pageview hook.
 
 ## GitHub Actions
 
