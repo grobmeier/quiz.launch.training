@@ -14,6 +14,7 @@ button { padding: .58rem 1rem; border-radius: .55rem; background: white; border:
 #save.ready { background: #d7fff1; color: #064e45 }
 #save svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2 }
 #reset { padding: .5rem; border-color: transparent; background: none; white-space: nowrap; font-size: .93rem }
+button:disabled { opacity: .7; cursor: wait }
 :focus-visible { outline: 3px solid #d0661a; outline-offset: 3px }
 #offline:not(:empty) { margin-top: 1rem; font-size: .9rem; color: var(--teal) }
 .heading { margin: 1.65rem 0 .6rem }
